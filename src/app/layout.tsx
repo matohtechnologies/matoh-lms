@@ -19,16 +19,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.matohtechnologies.com"),
   title: {
-    default: "PT. Matoh Technologies Indonesia — Platform Pelatihan & Pembelajaran Digital",
+    default: "Matoh Technologies — Pelatihan & Pembelajaran Digital",
     template: "%s | Matoh Technologies",
   },
   description:
-    "Platform resmi PT. Matoh Technologies Indonesia (SK Kemenkumham: AHU-064920.AH.01.30.Tahun 2024). Pelatihan digital marketing, inovasi bisnis, dan analisis keputusan terstruktur bagi UMKM dan akademisi.",
+    "Platform pelatihan digital marketing, inovasi bisnis, dan analisis keputusan untuk UMKM & akademisi. Daftar kursus sekarang di Matoh Technologies!",
   keywords: ["matoh technologies", "pelatihan digital marketing", "kursus umkm", "mcdm ahp ism", "design thinking", "riset bisnis", "literasi digital"],
   authors: [{ name: "PT. Matoh Technologies Indonesia" }],
   creator: "PT. Matoh Technologies Indonesia",
   alternates: {
     canonical: "/",
+    languages: {
+      id: "/",
+      en: "/",
+      "x-default": "/",
+    },
   },
   openGraph: {
     type: "website",

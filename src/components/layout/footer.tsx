@@ -122,7 +122,7 @@ export function Footer() {
               <Link href="/contact" className="text-white hover:text-teal-400 transition-colors py-0.5">
                 {tNav("contact")}
               </Link>
-              <Link href="#" className="text-white hover:text-teal-400 transition-colors py-0.5">
+              <Link href="/" className="text-white hover:text-teal-400 transition-colors py-0.5">
                 {tFooter("terms_privacy")}
               </Link>
             </div>
@@ -151,11 +151,11 @@ export function Footer() {
         <div className="mt-8 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white">
           <p>© {currentYear} PT. Matoh Technologies Indonesia. {tFooter("all_rights_reserved")}</p>
           <div className="flex items-center gap-3">
-            <Link href="#" className="hover:text-teal-400 transition-colors text-white">
+            <Link href="/" className="hover:text-teal-400 transition-colors text-white">
               {tFooter("terms_of_service")}
             </Link>
             <span className="text-white/40">•</span>
-            <Link href="#" className="hover:text-teal-400 transition-colors text-white">
+            <Link href="/" className="hover:text-teal-400 transition-colors text-white">
               {tFooter("privacy_policy")}
             </Link>
           </div>

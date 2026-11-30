@@ -4,8 +4,6 @@ import {
   ArrowRight,
   ShieldCheck,
   Clock,
-  Layers,
-  Network,
   MessageSquare,
   Star,
   Globe,
@@ -80,7 +78,29 @@ async function getResearchHighlights() {
       publishedOnly: true,
       limit: 4,
     });
-    if (research && research.length > 0) return research;
+    if (research && research.length > 0) {
+      const authorNames = Array.from(new Set(research.map((r) => r.author).filter(Boolean)));
+      let avatarMap: Record<string, string> = {};
+      if (authorNames.length > 0) {
+        try {
+          const users = await prisma.user.findMany({
+            where: { name: { in: authorNames } },
+            select: { name: true, image: true },
+          });
+          avatarMap = Object.fromEntries(
+            users
+              .filter((u): u is { name: string; image: string } => Boolean(u.name && u.image))
+              .map((u) => [u.name, u.image])
+          );
+        } catch {
+          // Fallback to static avatar mapping if user lookup fails
+        }
+      }
+      return research.map((item) => ({
+        ...item,
+        authorAvatar: avatarMap[item.author] || getAuthorAvatar(item.author),
+      }));
+    }
   } catch (err) {
     console.error("Error fetching research highlights:", err);
   }
@@ -190,6 +210,16 @@ function ColorfulGraduationIcon({ className = "w-7 h-7" }: { className?: string 
       <path d="M23 21.5L24 25.5H25L26 21.5" stroke="#D97706" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
+}
+
+function getAuthorAvatar(author: string): string {
+  const lower = author.toLowerCase();
+  if (lower.includes("prabantoro")) return "/images/avatars/founder-prabantoro.svg";
+  if (lower.includes("agung")) return "/images/avatars/founder-agung.svg";
+  if (lower.includes("aminoto")) return "/images/avatars/founder-aminoto.svg";
+  if (lower.includes("hermawan")) return "/images/avatars/founder-hermawan.svg";
+  if (lower.includes("lovita")) return "/images/avatars/founder-lovita.svg";
+  return "/images/avatars/cover-academic.svg";
 }
 
 export default async function HomePage() {
@@ -371,19 +401,25 @@ export default async function HomePage() {
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center gap-2 font-medium">
-                        <span className="font-bold text-slate-900 text-sm">
-                          <AnimatedNumber value={stats.courses} duration={750} />
-                        </span>
-                        <span className="text-slate-500">{isEn ? "Curated Courses" : "Kursus Aktif"}</span>
-                      </div>
-                      <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-                      <div className="flex items-center gap-2 font-medium">
-                        <span className="font-bold text-slate-900 text-sm">
-                          <AnimatedNumber value={stats.students} duration={850} />
-                        </span>
-                        <span className="text-slate-500">{isEn ? "Registered Learners" : "Siswa Terdaftar"}</span>
-                      </div>
+                      {stats.courses > 0 && (
+                        <div className="flex items-center gap-2 font-medium">
+                          <span className="font-bold text-slate-900 text-sm">
+                            <AnimatedNumber value={stats.courses} duration={750} />
+                          </span>
+                          <span className="text-slate-500">{isEn ? "Curated Courses" : "Kursus Aktif"}</span>
+                        </div>
+                      )}
+                      {stats.courses > 0 && stats.students > 0 && (
+                        <div className="h-4 w-px bg-slate-200 hidden sm:block" />
+                      )}
+                      {stats.students > 0 && (
+                        <div className="flex items-center gap-2 font-medium">
+                          <span className="font-bold text-slate-900 text-sm">
+                            <AnimatedNumber value={stats.students} duration={850} />
+                          </span>
+                          <span className="text-slate-500">{isEn ? "Registered Learners" : "Siswa Terdaftar"}</span>
+                        </div>
+                      )}
                     </>
                   )}
 
@@ -543,8 +579,8 @@ export default async function HomePage() {
                   researchHighlights.length === 1
                     ? "max-w-2xl mx-auto"
                     : researchHighlights.length === 2
-                    ? "grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto"
-                    : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto"
+                      ? "grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto"
+                      : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto"
                 }
               >
                 {researchHighlights.map((item) => {
@@ -566,17 +602,16 @@ export default async function HomePage() {
                             </span>
                             <span className="text-slate-300">•</span>
                             <span
-                              className={`font-semibold text-xs ${
-                                item.isPaid ? "text-amber-600" : "text-emerald-600"
-                              }`}
+                              className={`font-semibold text-xs ${item.isPaid ? "text-amber-600" : "text-emerald-600"
+                                }`}
                             >
                               {item.isPaid
                                 ? isEn
                                   ? "Paid"
                                   : "Berbayar"
                                 : isEn
-                                ? "Free"
-                                : "Tidak Berbayar"}
+                                  ? "Free"
+                                  : "Tidak Berbayar"}
                             </span>
                           </div>
                           {readTime && (
@@ -615,7 +650,7 @@ export default async function HomePage() {
                         <div className="flex items-center gap-2 min-w-0">
                           <div className="w-6 h-6 rounded-full overflow-hidden bg-slate-900 shrink-0 border border-slate-200">
                             <Image
-                              src="/images/avatars/founder-prabantoro.svg"
+                              src={item.authorAvatar}
                               alt={item.author}
                               width={24}
                               height={24}
@@ -699,17 +734,16 @@ export default async function HomePage() {
                         </span>
                         <span className="text-slate-300">•</span>
                         <span
-                          className={`font-semibold text-xs ${
-                            post.isPaid ? "text-amber-600" : "text-emerald-600"
-                          }`}
+                          className={`font-semibold text-xs ${post.isPaid ? "text-amber-600" : "text-emerald-600"
+                            }`}
                         >
                           {post.isPaid
                             ? isEn
                               ? "Paid"
                               : "Berbayar"
                             : isEn
-                            ? "Free"
-                            : "Tidak Berbayar"}
+                              ? "Free"
+                              : "Tidak Berbayar"}
                         </span>
                       </div>
                       <span className="flex items-center gap-1 shrink-0">
