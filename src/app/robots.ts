@@ -1,13 +1,21 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.matohtechnologies.com";
 
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/courses", "/about", "/certificates"],
-      disallow: ["/api/", "/dashboard/", "/admin/", "/learn/"],
+      allow: "/",
+      disallow: [
+        "/api/",
+        "/dashboard/",
+        "/admin/",
+        "/learn/",
+        "/checkout/",
+        "/forgot-password",
+        "/reset-password",
+      ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

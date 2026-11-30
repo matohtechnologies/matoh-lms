@@ -54,9 +54,29 @@ export async function generateMetadata({ params }: CourseDetailPageProps): Promi
   const { slug } = await params;
   const course = await getCourse(slug);
   if (!course) return { title: "Kursus tidak ditemukan" };
+
+  const description = course.description.slice(0, 160);
+  const images = course.thumbnail ? [{ url: course.thumbnail, alt: course.title }] : undefined;
+
   return {
     title: course.title,
-    description: course.description.slice(0, 160),
+    description,
+    alternates: {
+      canonical: `/courses/${slug}`,
+    },
+    openGraph: {
+      type: "website",
+      title: course.title,
+      description,
+      url: `/courses/${slug}`,
+      ...(images ? { images } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: course.title,
+      description,
+      ...(course.thumbnail ? { images: [course.thumbnail] } : {}),
+    },
   };
 }
 
