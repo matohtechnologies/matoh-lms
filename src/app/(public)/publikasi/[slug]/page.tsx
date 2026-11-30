@@ -22,6 +22,7 @@ import {
   checkUserPublicationAccess,
 } from "@/lib/publications";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { MarkdownRenderer } from "@/components/ui/markdown-renderer";
 import { ArticleActions, CopyCitationButton } from "@/components/public/article-actions";
 import { PublicationResourceCard } from "@/components/public/publication-resource-card";
@@ -97,6 +98,29 @@ export default async function PublicationDetailPage({ params }: PageProps) {
   const abstract = isEn ? post.abstractEn : post.abstractId;
   const content = isEn ? post.contentEn : post.contentId;
   const authorBio = isEn ? post.authorBioEn : post.authorBioId;
+
+  const authorNames = Array.from(
+    new Set([
+      post.author,
+      ...(post.authors ? post.authors.map((a) => a.name) : []),
+    ].filter(Boolean))
+  );
+  let authorAvatarMap: Record<string, string> = {};
+  if (authorNames.length > 0) {
+    try {
+      const users = await prisma.user.findMany({
+        where: { name: { in: authorNames } },
+        select: { name: true, image: true },
+      });
+      authorAvatarMap = Object.fromEntries(
+        users
+          .filter((u): u is { name: string; image: string } => Boolean(u.name && u.image))
+          .map((u) => [u.name, u.image])
+      );
+    } catch {
+      // Fallback to initials if user lookup fails
+    }
+  }
 
   const related = await getDbRelatedPublications(post.slug, 3);
 
@@ -416,13 +440,21 @@ export default async function PublicationDetailPage({ params }: PageProps) {
                   className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-2 flex flex-col justify-between"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0 mt-0.5">
-                      {auth.name
-                        .split(" ")
-                        .filter((n) => !n.includes("."))
-                        .slice(0, 2)
-                        .map((n) => n[0])
-                        .join("") || `${idx + 1}`}
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0 mt-0.5 overflow-hidden">
+                      {authorAvatarMap[auth.name] ? (
+                        <img
+                          src={authorAvatarMap[auth.name]}
+                          alt={auth.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        auth.name
+                          .split(" ")
+                          .filter((n) => !n.includes("."))
+                          .slice(0, 2)
+                          .map((n) => n[0])
+                          .join("") || `${idx + 1}`
+                      )}
                     </div>
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -448,13 +480,21 @@ export default async function PublicationDetailPage({ params }: PageProps) {
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-md shrink-0">
-                {post.author
-                  .split(" ")
-                  .filter((n) => !n.includes("."))
-                  .slice(0, 2)
-                  .map((n) => n[0])
-                  .join("") || "MT"}
+              <div className="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-md shrink-0 overflow-hidden">
+                {authorAvatarMap[post.author] ? (
+                  <img
+                    src={authorAvatarMap[post.author]}
+                    alt={post.author}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  post.author
+                    .split(" ")
+                    .filter((n) => !n.includes("."))
+                    .slice(0, 2)
+                    .map((n) => n[0])
+                    .join("") || "MT"
+                )}
               </div>
               <div className="space-y-1">
                 <h4 className="text-lg font-bold text-white">{post.author}</h4>
